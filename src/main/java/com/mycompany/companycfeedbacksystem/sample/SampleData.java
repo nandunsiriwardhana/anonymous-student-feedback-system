@@ -5,72 +5,95 @@ import com.mycompany.companycfeedbacksystem.database.DatabaseConnection;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.SQLException;
 import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
 
 public class SampleData {
 
     // Insert lecturer, module and semester
     public static void insertData() {
 
+        String lecturerSQL = """
+            INSERT IGNORE INTO lecturers
+            (lecturer_id, lecturer_name, email)
+            VALUES (?, ?, ?)
+            """;
+
+        String moduleSQL = """
+            INSERT IGNORE INTO modules
+            (module_id, module_code, module_name, lecturer_id)
+            VALUES (?, ?, ?, ?)
+            """;
+
+        String semesterSQL = """
+            INSERT IGNORE INTO semesters
+            (semester_id, semester_name, academic_year)
+            VALUES (?, ?, ?)
+            """;
+
         try (Connection connection =
                 DatabaseConnection.getConnection()) {
 
-            String lecturerSQL = """
-                INSERT IGNORE INTO lecturers
-                (lecturer_id, lecturer_name, email)
-                VALUES (?, ?, ?)
-                """;
+            connection.setAutoCommit(false);
 
-            try (PreparedStatement ps =
-                    connection.prepareStatement(lecturerSQL)) {
+            try {
 
-                ps.setString(1, "L001");
-                ps.setString(2, "John Smith");
-                ps.setString(3, "john.smith@example.com");
-                ps.executeUpdate();
+                // Insert lecturer
+                try (PreparedStatement ps =
+                        connection.prepareStatement(lecturerSQL)) {
+
+                    ps.setString(1, "L001");
+                    ps.setString(2, "John Smith");
+                    ps.setString(3, "john.smith@example.com");
+
+                    ps.executeUpdate();
+                }
+
+                // Insert module
+                try (PreparedStatement ps =
+                        connection.prepareStatement(moduleSQL)) {
+
+                    ps.setString(1, "M001");
+                    ps.setString(2, "EC1022");
+                    ps.setString(3, "Electrical Systems");
+                    ps.setString(4, "L001");
+
+                    ps.executeUpdate();
+                }
+
+                // Insert semester
+                try (PreparedStatement ps =
+                        connection.prepareStatement(semesterSQL)) {
+
+                    ps.setString(1, "S001");
+                    ps.setString(2, "Semester 1");
+                    ps.setInt(3, 2026);
+
+                    ps.executeUpdate();
+                }
+
+                connection.commit();
+
+                System.out.println(
+                    "Sample lecturer, module and semester inserted successfully!"
+                );
+
+            } catch (SQLException e) {
+
+                connection.rollback();
+                throw e;
             }
-
-            String moduleSQL = """
-                INSERT IGNORE INTO modules
-                (module_id, module_code, module_name, lecturer_id)
-                VALUES (?, ?, ?, ?)
-                """;
-
-            try (PreparedStatement ps =
-                    connection.prepareStatement(moduleSQL)) {
-
-                ps.setString(1, "M001");
-                ps.setString(2, "EC1022");
-                ps.setString(3, "Electrical Systems");
-                ps.setString(4, "L001");
-                ps.executeUpdate();
-            }
-
-            String semesterSQL = """
-                INSERT IGNORE INTO semesters
-                (semester_id, semester_name, academic_year)
-                VALUES (?, ?, ?)
-                """;
-
-            try (PreparedStatement ps =
-                    connection.prepareStatement(semesterSQL)) {
-
-                ps.setString(1, "S001");
-                ps.setString(2, "Semester 1");
-                ps.setInt(3, 2026);
-                ps.executeUpdate();
-            }
-
-            System.out.println("Sample data inserted successfully!");
 
         } catch (SQLException e) {
+
             System.out.println("Error inserting sample data!");
             e.printStackTrace();
         }
     }
 
-    // Insert 150 synthetic sample answers
+
+    // Insert 150 synthetic sample answers using a transaction
     public static void insertSampleResponses() {
 
         String[] questionIds = {
@@ -78,10 +101,18 @@ public class SampleData {
         };
 
         int[][] ratings = {
-            {5,4,4,5,3,4,5,4,3,5,4,4,5,3,4,5,4,4,3,5,4,5,4,3,5,4,4,5,3,4},
-            {4,5,3,4,5,4,4,3,5,4,5,4,3,4,5,4,5,3,4,4,5,4,3,5,4,4,5,3,4,5},
-            {4,3,5,4,4,5,3,4,5,4,3,5,4,4,5,3,4,5,4,3,5,4,4,3,5,4,5,3,4,5},
-            {5,4,3,4,5,4,3,5,4,4,5,3,4,5,4,3,5,4,4,5,3,4,5,4,3,5,4,4,5,3}
+
+            {5,4,4,5,3,4,5,4,3,5,4,4,5,3,4,
+             5,4,4,3,5,4,5,4,3,5,4,4,5,3,4},
+
+            {4,5,3,4,5,4,4,3,5,4,5,4,3,4,5,
+             4,5,3,4,4,5,4,3,5,4,4,5,3,4,5},
+
+            {4,3,5,4,4,5,3,4,5,4,3,5,4,4,5,
+             3,4,5,4,3,5,4,4,3,5,4,5,3,4,5},
+
+            {5,4,3,4,5,4,3,5,4,4,5,3,4,5,4,
+             3,5,4,4,5,3,4,5,4,3,5,4,4,5,3}
         };
 
         String[] comments = {
@@ -98,8 +129,9 @@ public class SampleData {
         };
 
         String checkSQL = """
-            SELECT COUNT(*) FROM responses
-            WHERE session_id = 'FS001'
+            SELECT COUNT(*)
+            FROM responses
+            WHERE session_id = ?
             """;
 
         String insertSQL = """
@@ -111,55 +143,123 @@ public class SampleData {
         try (Connection connection =
                 DatabaseConnection.getConnection()) {
 
-            // Prevent duplicate sample insertion
-            try (PreparedStatement checkStatement =
-                    connection.prepareStatement(checkSQL);
-                 ResultSet rs = checkStatement.executeQuery()) {
+            connection.setAutoCommit(false);
 
-                if (rs.next() && rs.getInt(1) > 0) {
-                    System.out.println(
-                        "Sample responses already exist. Skipping insertion."
-                    );
-                    return;
-                }
-            }
+            try {
 
-            try (PreparedStatement ps =
-                    connection.prepareStatement(insertSQL)) {
+                // Check whether sample responses already exist
+                int existingResponses = 0;
 
-                // Insert 30 ratings for each of Q001-Q004
-                for (int q = 0; q < questionIds.length; q++) {
-                    for (int i = 0; i < 30; i++) {
+                try (PreparedStatement checkStatement =
+                        connection.prepareStatement(checkSQL)) {
 
-                        ps.setString(1, "FS001");
-                        ps.setString(2, questionIds[q]);
-                        ps.setNull(3, java.sql.Types.LONGVARCHAR);
-                        ps.setInt(4, ratings[q][i]);
+                    checkStatement.setString(1, "FS001");
 
-                        ps.addBatch();
+                    try (ResultSet rs =
+                            checkStatement.executeQuery()) {
+
+                        if (rs.next()) {
+                            existingResponses = rs.getInt(1);
+                        }
                     }
                 }
 
-                // Insert 30 text answers for Q005
-                for (int i = 0; i < 30; i++) {
+                if (existingResponses > 0) {
 
-                    ps.setString(1, "FS001");
-                    ps.setString(2, "Q005");
-                    ps.setString(3, comments[i % comments.length]);
-                    ps.setNull(4, java.sql.Types.INTEGER);
+                    System.out.println(
+                        "Responses already exist for FS001. "
+                        + "Found " + existingResponses
+                        + " records. Skipping sample insertion."
+                    );
 
-                    ps.addBatch();
+                    connection.rollback();
+                    return;
                 }
 
-                ps.executeBatch();
+                // Insert sample responses
+                try (PreparedStatement ps =
+                        connection.prepareStatement(insertSQL)) {
+
+                    // Insert 30 ratings for Q001-Q004
+                    for (int q = 0; q < questionIds.length; q++) {
+
+                        for (int i = 0; i < 30; i++) {
+
+                            ps.setString(1, "FS001");
+                            ps.setString(2, questionIds[q]);
+
+                            ps.setNull(3, Types.LONGVARCHAR);
+                            ps.setInt(4, ratings[q][i]);
+
+                            ps.addBatch();
+                        }
+                    }
+
+                    // Insert 30 text answers for Q005
+                    for (int i = 0; i < 30; i++) {
+
+                        ps.setString(1, "FS001");
+                        ps.setString(2, "Q005");
+
+                        ps.setString(
+                            3,
+                            comments[i % comments.length]
+                        );
+
+                        ps.setNull(4, Types.INTEGER);
+
+                        ps.addBatch();
+                    }
+
+                    // Execute all 150 insert operations
+                    ps.executeBatch();
+                }
+
+                // Verify inserted record count
+                try (PreparedStatement checkStatement =
+                        connection.prepareStatement(checkSQL)) {
+
+                    checkStatement.setString(1, "FS001");
+
+                    try (ResultSet rs =
+                            checkStatement.executeQuery()) {
+
+                        if (rs.next()) {
+
+                            int total = rs.getInt(1);
+
+                            if (total != 150) {
+                                throw new SQLException(
+                                    "Expected 150 sample responses, "
+                                    + "but found " + total
+                                );
+                            }
+                        }
+                    }
+                }
+
+                // Save all 150 responses together
+                connection.commit();
 
                 System.out.println(
                     "150 anonymous sample answers inserted successfully!"
                 );
+
+            } catch (SQLException e) {
+
+                // Undo all response insertions if an error occurs
+                connection.rollback();
+
+                throw e;
             }
 
         } catch (SQLException e) {
-            System.out.println("Error inserting sample responses!");
+
+            System.out.println(
+                "Error inserting sample responses. "
+                + "Transaction rolled back!"
+            );
+
             e.printStackTrace();
         }
     }
