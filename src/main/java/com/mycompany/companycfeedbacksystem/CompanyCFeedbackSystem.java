@@ -22,6 +22,14 @@ public class CompanyCFeedbackSystem {
         // Step 3: Insert sample data
         System.out.println("\n3. Inserting sample data...");
         SampleData.insertData();
+
+        System.out.println("\n4. Inserting sample feedback session...");
+        SampleData.insertSampleSession();
+
+        System.out.println("\n5. Inserting sample questions...");
+        SampleData.insertSampleQuestions();
+
+        System.out.println("\n6. Inserting sample responses...");
         SampleData.insertSampleResponses();
 
         System.out.println("\nDatabase initialization completed!");

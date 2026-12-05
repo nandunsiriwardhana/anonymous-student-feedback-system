@@ -93,6 +93,105 @@ public class SampleData {
     }
 
 
+    // Insert sample feedback session
+    public static void insertSampleSession() {
+
+        String sql = """
+            INSERT IGNORE INTO feedback_sessions
+            (session_id, module_id, semester_id, start_date,
+             end_date, session_status, minimum_responses)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """;
+
+        try (Connection connection =
+                DatabaseConnection.getConnection();
+             PreparedStatement ps =
+                connection.prepareStatement(sql)) {
+
+            ps.setString(1, "FS001");
+            ps.setString(2, "M001");
+            ps.setString(3, "S001");
+
+            ps.setDate(4,
+                    java.sql.Date.valueOf("2026-01-01"));
+
+            ps.setDate(5,
+                    java.sql.Date.valueOf("2026-12-31"));
+
+            ps.setString(6, "CLOSED");
+            ps.setInt(7, 5);
+
+            ps.executeUpdate();
+
+            System.out.println(
+                "Sample feedback session inserted successfully!"
+            );
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                "Error inserting sample feedback session!"
+            );
+
+            e.printStackTrace();
+        }
+    }
+
+
+
+    // Insert sample questions
+    public static void insertSampleQuestions() {
+
+        String sql = """
+            INSERT IGNORE INTO questions
+            (question_id, session_id, question_text,
+             question_type, display_order)
+            VALUES (?, ?, ?, ?, ?)
+            """;
+
+        try (Connection connection =
+                DatabaseConnection.getConnection();
+             PreparedStatement ps =
+                connection.prepareStatement(sql)) {
+
+            String[][] questions = {
+                {"Q001", "How clearly did the lecturer explain the subject?", "RATING", "1"},
+                {"Q002", "How engaging were the lectures?", "RATING", "2"},
+                {"Q003", "How useful were the learning materials?", "RATING", "3"},
+                {"Q004", "How effective were the practical sessions?", "RATING", "4"},
+                {"Q005", "What improvements would you suggest for this module?", "TEXT", "5"}
+            };
+
+            for (String[] question : questions) {
+
+                ps.setString(1, question[0]);
+                ps.setString(2, "FS001");
+                ps.setString(3, question[1]);
+                ps.setString(4, question[2]);
+                ps.setInt(5, Integer.parseInt(question[3]));
+
+                ps.addBatch();
+            }
+
+            ps.executeBatch();
+
+            System.out.println(
+                "Sample questions inserted successfully!"
+            );
+
+        } catch (SQLException e) {
+
+            System.out.println(
+                "Error inserting sample questions!"
+            );
+
+            e.printStackTrace();
+        }
+    }
+
+
+
+
     // Insert 150 synthetic sample answers using a transaction
     public static void insertSampleResponses() {
 

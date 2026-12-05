@@ -79,7 +79,7 @@ Relevant project components:
 
 - `DatabaseConnection.java` – establishes database connections.
 - `DatabaseSchema.java` – creates database tables through Java.
-- `SampleData.java` – inserts sample lecturer, module, semester, and feedback response data.
+- `SampleData.java` – inserts sample lecturer, module, semester, feedback session, questions, and responses.
 - `config.properties` – stores local database connection settings.
 - `config.properties.example` – provides a template for configuring the database connection.
 
@@ -122,6 +122,7 @@ SELECT COUNT(*) FROM responses;
 ```sql
 SELECT question_id, COUNT(*) AS total_answers
 FROM responses
+WHERE session_id = 'FS001'
 GROUP BY question_id
 ORDER BY question_id;
 ```
@@ -136,6 +137,12 @@ ORDER BY question_id;
 | `SampleData.java` | Sample data insertion component. |
 | `config.properties.example` | Example database configuration. |
 | `CompanyC_Feedback_ER_Diagram.png` | Exported database ER diagram. |
+| `Module.java` and `FeedbackSession.java` | Model classes representing modules and feedback sessions. |
+| `Repository.java` | Generic repository interface defining common database operations. |
+| `ModuleRepository.java` | Handles database operations related to modules. |
+| `SessionRepository.java` | Handles database operations related to feedback sessions. |
+| `ModuleService.java` | Provides module-related business logic. |
+| `SessionService.java` | Provides feedback-session-related business logic. |
 
 ### 11. Notes for Team Integration
 
