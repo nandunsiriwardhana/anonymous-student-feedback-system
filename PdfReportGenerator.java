@@ -55,7 +55,17 @@ public class PdfReportGenerator implements ReportGenerator {
 
             // PAGE 1 
             // Header 
-
+            Paragraph pHeader = new Paragraph();
+            pHeader.add(new Chunk("Module Name :- " + report.getModuleCode() + " - " + report.getModuleName() + "\n", titleFont));
+            pHeader.add(new Chunk("Lecturer's Name : - " + report.getLecturerName() + "\n", titleFont));
+            String reportDateStr = (report.getApprovalDate() != null)
+                    ? report.getApprovalDate().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+                    : (report.getGeneratedDate() != null
+                    ? report.getGeneratedDate().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+                    : "02.02.2026");
+            pHeader.add(new Chunk("Date :- " + reportDateStr + "\n", titleFont));
+            pHeader.add(new Chunk("No of sheets - " + report.getTotalResponses() + "\n\n", titleFont));
+            document.add(pHeader);
 
             
             // 2-column table for Page 1 charts
@@ -180,9 +190,34 @@ public class PdfReportGenerator implements ReportGenerator {
 
             // Executive Summary & Dean Approval Section at bottom of Page 4
 
+            document.add(new Paragraph("\n"));
+            PdfPTable summaryTable = new PdfPTable(1);
+            summaryTable.setWidthPercentage(100);
 
+            PdfPCell summaryCell = new PdfPCell();
+            summaryCell.setBackgroundColor(new java.awt.Color(240, 245, 255));
+            summaryCell.setPadding(8);
+            summaryCell.setBorderColor(new java.awt.Color(180, 205, 235));
 
+            Paragraph pSum = new Paragraph();
+            pSum.add(new Chunk("EXECUTIVE SUMMARY & FACULTY APPROVAL\n", sectionTitleFont));
+            pSum.add(new Chunk("Overall Rating Score: " + analysis.getOverallScore() + " / 5.0  |  Response Rate: "
+                    + analysis.getResponseRate() + "% (" + analysis.getTotalResponses() + "/" + analysis.getTotalEnrolled() + " enrolled)\n", tableFont));
+            if (!analysis.getTopStrengths().isEmpty()) {
+                pSum.add(new Chunk("Top Strengths: " + String.join("; ", analysis.getTopStrengths()) + "\n", tableFont));
+            }
+            if (!analysis.getAreasForImprovement().isEmpty()) {
+                pSum.add(new Chunk("Areas for Improvement: " + String.join("; ", analysis.getAreasForImprovement()) + "\n", tableFont));
+            }
+            pSum.add(new Chunk("Report Status: " + report.getStatus() + "\n", sectionTitleFont));
+            if (report.getDeanName() != null) {
+                pSum.add(new Chunk("Approved by Dean: " + report.getDeanName() + " on " + report.getApprovalDate() + "\n", tableFont));
+                pSum.add(new Chunk("Dean Remarks: " + (report.getDeanComment() != null ? report.getDeanComment() : "Approved") + "\n", tableFont));
+            }
 
+            summaryCell.addElement(pSum);
+            summaryTable.addCell(summaryCell);
+            document.add(summaryTable);
 
 
             //  PAGE 5
