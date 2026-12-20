@@ -2,7 +2,7 @@
 
 ## Student Information
 
-- **Name: Bandaranayake T.R.S.M.V.S
+- Name: Bandaranayake T.R.S.M.V.S
 - **Registration Number:** EN25300161
 - **Group:** G47
 - **Component:** Administrative Service and Session Management
