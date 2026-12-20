@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Report - Dean Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/dean}">
+            <i class="fa-solid fa-arrow-left me-2"></i>Back to Reports
+        </a>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <!-- Header Card -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="badge bg-secondary mb-2" th:text="${report.semester}"></span>
+                    <h3 class="fw-bold mb-1" th:text="${report.moduleCode + ' - ' + report.moduleName}"></h3>
+                    <p class="text-muted small mb-0">
+                        <strong>Lecturer:</strong> <span th:text="${report.lecturerName}"></span> (<span th:text="${report.lecturerEmail}"></span>)
+                    </p>
+                </div>
+                <div>
+                    <span th:if="${report.status.name() == 'PENDING_APPROVAL'}" class="badge bg-warning text-dark fs-6">PENDING DEAN APPROVAL</span>
+                    <span th:if="${report.status.name() == 'APPROVED'}" class="badge bg-success fs-6">APPROVED</span>
+                    <span th:if="${report.status.name() == 'REJECTED'}" class="badge bg-danger fs-6">REJECTED</span>
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- Metrics Highlights -->
+            <div class="row g-3 text-center">
+                <div class="col-md-3">
+                    <div class="border rounded p-3 bg-white">
+                        <div class="text-muted small">Total Responses</div>
+                        <h4 class="fw-bold text-dark mb-0" th:text="${report.totalResponses}"></h4>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border rounded p-3 bg-white">
+                        <div class="text-muted small">Response Rate</div>
+                        <h4 class="fw-bold text-primary mb-0" th:text="${report.responseRate + '%'}"></h4>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border rounded p-3 bg-white">
+                        <div class="text-muted small">Overall Score</div>
+                        <h4 class="fw-bold text-success mb-0" th:text="${report.overallScore + ' / 5.0'}"></h4>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border rounded p-3 bg-white">
+                        <div class="text-muted small">Report Format</div>
+                        <a th:if="${report.pdfFilePath != null}" th:href="@{'/reports/' + ${report.id} + '/download'}" class="btn btn-outline-danger btn-sm mt-1" target="_blank">
+                            <i class="fa-solid fa-file-pdf me-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Strengths & Areas for Improvement (FR14) -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 border-top border-4 border-success h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold text-success mb-3"><i class="fa-solid fa-thumbs-up me-2"></i>Top 3 Strengths</h5>
+                    <ul class="list-group list-group-flush small">
+                        <li th:each="s : ${analysis.topStrengths}" class="list-group-item" th:text="${s}"></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 border-top border-4 border-warning h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-triangle-exclamation me-2"></i>Areas for Improvement</h5>
+                    <ul class="list-group list-group-flush small">
+                        <li th:each="imp : ${analysis.areasForImprovement}" class="list-group-item" th:text="${imp}"></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Free-Text Qualitative Comments & Sentiment Analysis (FR13) -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0"><i class="fa-solid fa-comments me-2 text-primary"></i>Verbatim Student Comments & Sentiment Tagging</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Student Comment (Anonymous)</th>
+                        <th>Sentiment Tag</th>
+                        <th>Matched Keywords</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c, stat : ${analysis.lecturerComments}">
+                        <td th:text="${stat.count}"></td>
+                        <td class="small" th:text="${c.commentText}"></td>
+                        <td>
+                            <span th:if="${c.sentiment == 'POSITIVE'}" class="badge bg-success">POSITIVE</span>
+                            <span th:if="${c.sentiment == 'NEGATIVE'}" class="badge bg-danger">NEGATIVE</span>
+                            <span th:if="${c.sentiment == 'NEUTRAL'}" class="badge bg-secondary">NEUTRAL</span>
+                        </td>
+                        <td class="small text-muted" th:text="${#strings.listJoin(c.matchedKeywords, ', ')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dean Action Panel (Approve / Reject) -->
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Dean Decision & Formal Approval (FR16-FR20)</h5>
+        </div>
+        <div class="card-body p-4">
+            <div th:if="${report.status.name() == 'PENDING_APPROVAL'}">
+                <div class="row">
+                    <!-- Approve Column -->
+                    <div class="col-md-6 border-end pe-md-4">
+                        <h6 class="fw-bold text-success mb-2"><i class="fa-solid fa-circle-check me-2"></i>Approve Report</h6>
+                        <p class="small text-muted mb-3">Upon approval, the system will automatically stamp the report and dispatch the official PDF to the LIC's registered email address.</p>
+                        <form th:action="@{'/dean/reports/' + ${report.id} + '/approve'}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Dean's Endorsement Remarks</label>
+                                <textarea name="comment" class="form-control small" rows="2" placeholder="e.g. Approved. Commendable feedback on course delivery."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success fw-semibold" onclick="return confirm('Approve report and dispatch email to LIC?');">
+                                <i class="fa-solid fa-stamp me-1"></i> Formally Approve & Email LIC
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Reject Column -->
+                    <div class="col-md-6 ps-md-4 mt-4 mt-md-0">
+                        <h6 class="fw-bold text-danger mb-2"><i class="fa-solid fa-circle-xmark me-2"></i>Reject with Remarks</h6>
+                        <p class="small text-muted mb-3">Returned to Administrator with feedback for correction or regeneration (FR18).</p>
+                        <form th:action="@{'/dean/reports/' + ${report.id} + '/reject'}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Reason for Rejection</label>
+                                <textarea name="comment" class="form-control small" rows="2" placeholder="Explain issues or required updates..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-outline-danger fw-semibold" onclick="return confirm('Reject this report?');">
+                                <i class="fa-solid fa-rotate-left me-1"></i> Reject & Return to Admin
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${report.status.name() == 'APPROVED'}" class="alert alert-success mb-0">
+                <h6 class="fw-bold mb-1"><i class="fa-solid fa-circle-check me-2"></i>Report Approved</h6>
+                <p class="small mb-1">Approved by <strong><span th:text="${report.deanName}"></span></strong> on <span th:text="${report.approvalDate}"></span>.</p>
+                <p class="small mb-0"><strong>Dean's Remarks:</strong> <span th:text="${report.deanComment}"></span></p>
+            </div>
+
+            <div th:if="${report.status.name() == 'REJECTED'}" class="alert alert-danger mb-0">
+                <h6 class="fw-bold mb-1"><i class="fa-solid fa-circle-xmark me-2"></i>Report Rejected</h6>
+                <p class="small mb-1">Rejected by <strong><span th:text="${report.deanName}"></span></strong>.</p>
+                <p class="small mb-0"><strong>Remarks:</strong> <span th:text="${report.deanComment}"></span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

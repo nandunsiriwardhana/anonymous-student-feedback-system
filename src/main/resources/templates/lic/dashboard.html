@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecturer Portal - SLIIT Feedback</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-info shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" th:href="@{/lic}">
+            <i class="fa-solid fa-chalkboard-user me-2"></i>Lecturer Portal (LIC)
+        </a>
+        <div class="navbar-nav ms-auto align-items-center">
+            <span class="navbar-text text-dark me-3">
+                <i class="fa-solid fa-user me-1"></i><span th:text="${lecturerName}"></span>
+            </span>
+            <a class="btn btn-outline-dark btn-sm" th:href="@{/logout}">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h3 class="fw-bold text-dark mb-1">My Approved Evaluation Reports (FR23)</h3>
+        <p class="text-muted small mb-0">View and download quality reports that have been approved by the Dean of Faculty.</p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Report ID</th>
+                        <th>Module</th>
+                        <th>Semester</th>
+                        <th>Responses</th>
+                        <th>Overall Score</th>
+                        <th>Approval Date</th>
+                        <th>Dean Remarks</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${reports}">
+                        <td class="fw-bold" th:text="${'#' + r.id}"></td>
+                        <td>
+                            <strong th:text="${r.moduleCode}"></strong> - <span th:text="${r.moduleName}"></span>
+                        </td>
+                        <td th:text="${r.semester}"></td>
+                        <td>
+                            <span th:text="${r.totalResponses}"></span>
+                            <span class="text-muted small" th:text="${'(' + r.responseRate + '%)'}"></span>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary fs-6" th:text="${r.overallScore + ' / 5.0'}"></span>
+                        </td>
+                        <td class="small" th:text="${r.approvalDate}"></td>
+                        <td class="small" th:text="${r.deanComment}"></td>
+                        <td>
+                            <a th:href="@{'/reports/' + ${r.id} + '/download'}" class="btn btn-danger btn-sm" target="_blank">
+                                <i class="fa-solid fa-file-pdf me-1"></i> Download PDF
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(reports)}">
+                        <td colspan="8" class="text-center text-muted py-4">No approved reports available yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
