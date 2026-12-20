@@ -1,6 +1,7 @@
 # SLIIT Faculty of Engineering – Anonymous Student Feedback System
 
 ### EC2493 Object Oriented Programming
+
 **Company C – Group 3**
 
 ---
@@ -175,19 +176,19 @@ Open Command Prompt or PowerShell and navigate to the project root directory.
 
 Build the project:
 
-```bat
+```bash
 mvnw.cmd clean install
 ```
 
 Run the application:
 
-```bat
+```bash
 mvnw.cmd spring-boot:run
 ```
 
 Alternatively, Windows users can execute:
 
-```bat
+```bash
 run.bat
 ```
 
@@ -284,9 +285,9 @@ The following demonstration accounts are provided for testing and demonstration 
 
 | Role | Username | Password |
 |---|---|---|
-| Administrator | admin | admin123 |
-| Dean | dean | dean123 |
-| Lecturer in Charge | chulantha | lic123 |
+| Administrator | `admin` | `admin123` |
+| Dean | `dean` | `dean123` |
+| Lecturer in Charge | `chulantha` | `lic123` |
 
 **Note:** These are demonstration credentials and should not be used in a production environment.
 
@@ -405,7 +406,7 @@ The project uses JUnit 5 and JaCoCo for automated testing and code coverage meas
 
 **Windows:**
 
-```bat
+```bash
 mvnw.cmd clean test
 ```
 
@@ -437,17 +438,20 @@ The latest generated coverage report showed:
 
 | Coverage Metric | Result |
 |---|---:|
-| Overall instruction coverage | 45% |
-| Overall line coverage | Approximately 47% |
-| Service package line coverage | Approximately 62.1% |
+| Overall instruction coverage | 53% |
+| Overall line coverage | Approximately 62% |
+| StandardAnalysisStrategy line coverage | 82% |
+| SentimentAnalysisService line coverage | 98% |
 
-The service package achieved approximately 62.1% line coverage, exceeding the 60% minimum specified for the service and analysis layers.
+Both `StandardAnalysisStrategy` and `SentimentAnalysisService` achieved more than 60% line coverage.
+
+Coverage varies across the remaining service classes. The overall project line coverage is approximately 62%.
 
 ### 11.4 Generating the Coverage Report
 
 **Windows:**
 
-```bat
+```bash
 mvnw.cmd verify
 ```
 
@@ -544,4 +548,3 @@ These documents describe the system requirements, architecture, implementation, 
 This project was developed as part of the EC2493 Object Oriented Programming semester project at SLIIT.
 
 The implementation is intended for academic purposes, learning and demonstration of Object-Oriented Programming principles and software engineering practices.
-
